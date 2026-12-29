@@ -41,7 +41,7 @@ for nome, muda, alvos in [("um dígito errado", digito, com_preco), ("um preço 
                           ("dois preços vizinhos trocados", troca_com_vizinho, vizinhos)]:
     print(f"{nome}: pegou {sum(pega(muda, n) for n in alvos)} de {len(alvos)}")
 
-# Correção esquecida ou copiada errado: o item tem que sair bloqueado, mesmo estando em outra página
+# Correção esquecida ou copiada errado: todas as linhas do código têm que sair bloqueadas, inclusive a que só vale depois da promoção
 def errata(k, **muda):
     errada = copy.deepcopy(leitura)
     if muda:
@@ -50,7 +50,7 @@ def errata(k, **muda):
         del errada["correcoes"][k]
     codigo = leitura["correcoes"][k]["codigo"]
     linhas = montar_linhas(errada, paginas, conferir_copia(errada, paginas)[0])
-    return any(x["codigo"] == codigo and x["situacao"] == "Bloqueado" for x in linhas)
+    return all(x["situacao"] == "Bloqueado" for x in linhas if x["codigo"] == codigo)
 
 
 casos = [errata(k) for k in range(len(leitura["correcoes"]))]

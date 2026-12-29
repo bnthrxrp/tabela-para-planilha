@@ -69,6 +69,18 @@ Página escaneada precisa do `tesseract` instalado para a segunda leitura. Sem e
 
 Sem IA, só com regras: 103 de 103 preços certos, 97 de 104 nomes certos (os 7 errados estão na página escaneada) e nenhuma linha lida em outro formato.
 
+### Com modelos menores
+
+O padrão é o Opus 5.6. Para trocar, use `--modelo`, por exemplo `--modelo claude-sonnet-5-6`.
+
+| Modelo | Itens com preço e nome certos | Quadro de correções | Itens para a pessoa | Custo por tabela |
+|---|---|---|---|---|
+| Opus 5.6 | 104 de 104 | certo | 7 | US$ 0,33 |
+| Sonnet 5.6 (1 leitura) | 104 de 104 | certo | 7 | US$ 0,19 |
+| Haiku 5.5 (3 leituras) | 104 de 104 nas três | com erro nas três | 13 a 15 | US$ 0,013 |
+
+Os erros do Haiku foram bloqueados pela conferência.
+
 ## O que ele ainda não faz
 
 - O código confere preço, não nome. O porteiro existe para isso, mas só foi testado com respostas simuladas: falta rodar com a conta do Google e medir o acerto.

@@ -246,6 +246,9 @@ def aplicar_correcoes(linhas, correcoes):
             x["motivos"].append(f"Preço promocional até {x['ate']:%d/%m/%Y}; depois vale {reais(novo)}. Viraram duas linhas.")
             depois = x | {"preco": novo, "de": x["ate"] + timedelta(days=1), "ate": None, "motivos": [],
                           "situacao": "OK", "obs": ["Preço após a promoção"]}
+            if x["situacao"] == "Bloqueado":  # se a leitura deste código não bateu, o preço futuro também não vale
+                agravar(depois, "Bloqueado")
+                depois["motivos"].append("A IA e a segunda leitura não bateram neste código.")
             linhas.insert(linhas.index(x) + 1, depois)
 
 

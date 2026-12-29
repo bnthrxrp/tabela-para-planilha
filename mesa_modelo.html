@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa de conferência</title>
+<meta name="claude:search" content="Tela de conferência de uma tabela de preços de fornecedor lida por IA. A pessoa vê cada preço grifado na página do PDF, decide as pendências, copia a pergunta pronta para o fornecedor e aprova a tabela. Visual preto e branco com marca-texto amarelo.">
+<style>
+[hidden]{display:none!important}
+@font-face{font-family:"Archivo";src:url(data:font/woff2;base64,__FONTE__) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+:root{--tinta:#111;--papel:#fff;--nevoa:#EEF0F2;--grafite:#5F6368;--linha:#D9DCE0;--marca:#FFDD00;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.45 "Archivo",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-weight:800;font-stretch:75%;letter-spacing:-.01em;line-height:.98;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:2px solid var(--tinta);background:var(--papel);padding:0 20px;font-weight:600}
+button.forte{background:var(--tinta);color:var(--papel)}
+button:disabled{border-color:var(--linha);background:var(--nevoa);color:var(--grafite);cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+.folha{max-width:1360px;margin:0 auto;padding:0 28px}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:18px;padding-bottom:18px}
+.topo svg{height:44px;width:auto;margin-left:-6px;display:block}
+.topo p{color:var(--grafite);text-align:right}
+.mesa{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:36px;padding-top:14px;padding-bottom:44px;border-top:4px solid var(--tinta)}
+.lado h1{font-size:56px;margin:14px 0 8px}
+.lado>p{color:var(--grafite)}
+.barras{margin:20px 0 18px;border-left:6px solid var(--tinta);display:grid;gap:6px;padding:4px 0}
+.barra{height:14px;border-radius:0 999px 999px 0;background:var(--linha);overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--tinta);border-radius:0 999px 999px 0;transition:width .35s cubic-bezier(.16,1,.3,1)}
+.lista{list-style:none;margin:0;padding:0;border-top:2px solid var(--tinta)}
+.lista button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--linha);border-radius:0;padding:11px 12px;font-weight:400;background:none}
+.lista b{font-weight:700}
+.lista small{grid-column:1/-1;color:var(--grafite);font-size:14px}
+.lista span{font-size:14px;font-weight:600;white-space:nowrap}
+.lista [aria-current=true]{background:var(--tinta);color:var(--papel)}
+.lista [aria-current=true] small{color:#C9CCD1}
+.visor{position:relative;height:430px;background:var(--nevoa);overflow:hidden;border-radius:6px}
+.pagina{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .7s cubic-bezier(.16,1,.3,1)}
+.pagina img{display:block;width:100%;height:100%;filter:grayscale(1)}
+.grifo{position:absolute;background:var(--marca);mix-blend-mode:multiply;transform-origin:0 50%;animation:grifa .45s .45s cubic-bezier(.16,1,.3,1) both}
+@keyframes grifa{from{transform:scaleX(0)}}
+.abas{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.abas button{min-height:44px;border-width:1px;padding:0 16px;font-size:14px}
+.abas [aria-pressed=true]{background:var(--tinta);color:var(--papel)}
+.decide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:32px;padding-top:22px}
+.decide h2{font-size:34px;margin-bottom:10px}
+.decide .porque{font-size:18px;max-width:60ch}
+.fato{color:var(--grafite);margin-top:10px}
+.campo{display:grid;gap:8px;align-content:start}
+.campo label{font-weight:600}
+.valor{display:flex;align-items:center;border:2px solid var(--tinta);border-radius:6px;padding:0 14px}
+.valor span{font-weight:600;color:var(--grafite)}
+.valor input{border:0;outline:0;width:100%;height:60px;font-size:30px;font-weight:800;font-stretch:75%;padding:0 10px;background:none;text-align:right}
+.valor:focus-within{outline:3px solid var(--tinta);outline-offset:2px}
+.aviso{font-size:15px;font-weight:600;min-height:1.4em}
+.carta{margin-top:18px;border-left:6px solid var(--tinta);background:var(--nevoa);border-radius:0 24px 24px 0;padding:14px 22px 16px 18px;max-width:60ch}
+.carta button{margin-top:10px;background:none}
+.tudo{border-top:4px solid var(--tinta);padding-top:26px;padding-bottom:60px}
+.cabeca{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:16px}
+.cabeca h2{font-size:40px}
+.cabeca input{height:48px;border:2px solid var(--tinta);border-radius:999px;padding:0 20px;width:min(340px,100%)}
+.rolo{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:14px;color:var(--grafite);font-weight:600;padding:8px 12px 8px 0;border-bottom:2px solid var(--tinta)}
+td{padding:9px 12px 9px 0;border-bottom:1px solid var(--linha);vertical-align:top}
+.r{text-align:right}
+td.preco{font-weight:700;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr[aria-selected=true]{background:var(--nevoa)}
+td button{border:0;background:none;min-height:0;padding:0;font-weight:700;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.pe{color:var(--grafite);font-size:14px;padding-top:18px}
+@media(max-width:940px){
+ .mesa,.decide{grid-template-columns:minmax(0,1fr);gap:22px}
+ .visor{height:300px}.lado h1{font-size:46px}.folha{padding-left:16px;padding-right:16px}
+ .topo p{font-size:14px}.some{display:none}
+}
+@media(prefers-reduced-motion:reduce){.pagina,.barra i{transition:none}.grifo{animation:none}}
+</style>
+</head>
+<body>
+<header class="folha topo">__LOGO__<p id="quem"></p></header>
+<main>
+<section class="folha mesa" aria-label="Pendências">
+  <div class="lado">
+    <h1 id="placar"></h1>
+    <p id="resumo"></p>
+    <div class="barras" role="img" aria-label="Progresso"><div class="barra"><i id="feito"></i></div></div>
+    <ul class="lista" id="lista"></ul>
+    <p style="margin-top:18px"><button class="forte" id="aprovar" disabled>Aprovar tabela</button></p>
+    <p id="fim" role="status" style="margin-top:12px;font-weight:600"></p>
+  </div>
+  <div>
+    <div class="visor" id="visor" role="img" aria-label="Trecho do PDF com o preço grifado"><div class="pagina" id="pagina"></div></div>
+    <div class="abas" id="abas"></div>
+    <div class="decide">
+      <div>
+        <h2 id="titulo"></h2>
+        <p class="porque" id="porque"></p>
+        <p class="fato" id="fato"></p>
+        <div class="carta" id="carta"><p id="texto"></p><button id="copiar">Copiar pergunta ao fornecedor</button></div>
+      </div>
+      <form class="campo" id="campo">
+        <label for="preco">Preço confirmado</label>
+        <div class="valor"><span>R$</span><input id="preco" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+        <p class="aviso" id="aviso" role="status"></p>
+        <button class="forte">Confirmar preço</button>
+        <button type="button" id="fora">Deixar sem preço por enquanto</button>
+      </form>
+    </div>
+  </div>
+</section>
+<section class="folha tudo">
+  <div class="cabeca"><h2>Todas as linhas</h2><input id="busca" type="search" placeholder="Buscar produto ou código" aria-label="Buscar produto ou código"></div>
+  <div class="rolo"><table><thead><tr><th>Código</th><th>Produto</th><th>Variação</th><th class="r">Preço (R$)</th><th>Situação</th><th class="some">Válido</th></tr></thead><tbody id="corpo"></tbody></table></div>
+  <p style="margin-top:20px"><button id="exportar">Copiar tudo para a planilha</button></p>
+  <p class="pe">Clique em uma linha para ver o preço no PDF. Fornecedor, produtos e preços são fictícios. Nada do que você digitar é enviado.</p>
+</section>
+</main>
+<script id="dados" type="application/json">__DADOS__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('dados').textContent),$=i=>document.getElementById(i);
+const L=D.linhas.map((x,i)=>({...x,i,estado:null})),P=L.filter(x=>x.motivo);
+const ordem={Bloqueado:0,Conferir:1,'Sob consulta':2};P.sort((a,b)=>ordem[a.situacao]-ordem[b.situacao]);
+const nf=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),br=v=>v==null?'':nf.format(v);
+const dia=s=>s?s.split('-').reverse().join('/'):'';
+const num=t=>{t=t.replace(/[^\d.,]/g,'');if(!t)return null;if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');const v=+t;return v>0?v:null};
+let atual=P[0],prova=0,insiste=false,aprovada=false;
+const situ=x=>x.estado==='ok'?'Confirmado':x.estado==='fora'?'Sem preço':x.situacao;
+
+function enquadra(){
+  const pr=atual.provas[prova],pg=D.paginas[pr.pagina],v=$('visor'),W=v.clientWidth,H=v.clientHeight,[x0,y0,x1,y1]=pr.caixa;
+  const alvo=pg.w>pg.h?1.0:W<600?.62:.95,z=Math.max(W/(pg.w*alvo),.55),w=pg.w*z,h=pg.h*z;
+  const lim=(p,t,f)=>t<=f?(f-t)/2:Math.min(0,Math.max(f-t,p));
+  const el=$('pagina');el.style.width=pg.w+'px';el.style.height=pg.h+'px';
+  el.style.transform=`translate(${lim(W<600?W/2-(x0+x1)/2*w:W-24-x1*w,w,W)}px,${lim(H/2-(y0+y1)/2*h,h,H)}px) scale(${z})`;
+  if(el.dataset.n!=pr.pagina){el.dataset.n=pr.pagina;const im=new Image();im.src=pg.src;im.alt='';el.replaceChildren(im)}
+  el.querySelector('.grifo')?.remove();
+  const g=document.createElement('div');g.className='grifo';const fx=8/pg.w,fy=6/pg.h;
+  Object.assign(g.style,{left:(x0-fx)*100+'%',top:(y0-fy)*100+'%',width:(x1-x0+2*fx)*100+'%',height:(y1-y0+2*fy)*100+'%'});el.append(g);
+}
+function abre(x,foca){
+  atual=x;prova=0;insiste=false;desenha();enquadra();
+  $('preco').value=x.estado==='ok'||(x.preco&&x.estado!=='fora')?br(x.preco):'';$('aviso').textContent='';
+  if(foca)$('preco').focus({preventScroll:true});
+  const r=$('visor').getBoundingClientRect();if(foca&&(r.top<0||r.bottom>innerHeight))rola();
+}
+const rola=()=>$('visor').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+function desenha(){
+  const f=P.filter(x=>x.estado).length,falta=P.length-f;
+  $('quem').textContent=`${D.documento.fornecedor}, tabela ${D.documento.tabela}. Vale a partir de ${dia(D.documento.vigencia_inicio)}.`;
+  $('placar').textContent=aprovada?'Tabela aprovada':falta?`${falta} ${falta>1?'decisões':'decisão'}`:'Tudo decidido';
+  $('resumo').textContent=`A IA leu ${D.variacoes} variações. ${D.conferidos} preços impressos bateram na segunda leitura. ${falta?'Só isto precisa de você.':'Nenhum preço entrou sem conferência.'}`;
+  $('feito').style.width=f/P.length*100+'%';
+  $('lista').replaceChildren(...P.map(x=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span'),m=document.createElement('small');
+    n.textContent=x.produto;s.textContent=x.estado==='ok'?'R$ '+br(x.preco):situ(x);m.textContent=x.variacao;b.append(n,s,m);b.setAttribute('aria-current',x===atual);b.onclick=()=>abre(x,true);li.append(b);return li}));
+  $('titulo').textContent=atual.produto+', '+atual.variacao;
+  $('porque').textContent=atual.motivo||'Preço conferido: a IA e a segunda leitura bateram.';
+  $('fato').textContent=`Código ${atual.codigo}. Impresso no PDF: ${atual.impresso}.`+(atual.ate?` Vale até ${dia(atual.ate)}.`:'');
+  $('carta').hidden=!atual.motivo;$('texto').textContent=atual.pergunta;$('campo').hidden=!atual.motivo;
+  $('abas').replaceChildren(...(atual.provas.length>1?atual.provas:[]).map((p,i)=>{const b=document.createElement('button');b.textContent=p.rotulo;b.setAttribute('aria-pressed',i===prova);b.onclick=()=>{prova=i;desenha();enquadra()};return b}));
+  $('aprovar').disabled=falta>0||aprovada;
+  const com=L.filter(x=>x.preco!=null).length;
+  $('fim').textContent=aprovada?`${com} linhas com preço, prontas para entrar no sistema com início em ${dia(D.documento.vigencia_inicio)}.`:'';
+  const q=$('busca').value.trim().toLowerCase();
+  $('corpo').replaceChildren(...L.filter(x=>!q||(x.codigo+' '+x.produto+' '+x.variacao).toLowerCase().includes(q)).map(x=>{const tr=document.createElement('tr');tr.setAttribute('aria-selected',x===atual);
+    const c=(t,k)=>{const td=document.createElement('td');td.textContent=t;if(k)td.className=k;tr.append(td);return td};
+    const a=c('');const b=document.createElement('button');b.textContent=x.codigo;a.append(b);c(x.produto);c(x.variacao);c(br(x.preco),'r preco');c(situ(x));c(x.ate?`até ${dia(x.ate)}`:`desde ${dia(x.de)}`,'some');
+    tr.onclick=()=>{abre(x);$('visor').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})};return tr}));
+}
+function segue(){aprovada=false;const i=P.indexOf(atual),prox=[...P.slice(i+1),...P.slice(0,i)].find(x=>!x.estado);prox?abre(prox,true):(desenha(),$('aprovar').focus({preventScroll:true}))}
+$('campo').onsubmit=e=>{e.preventDefault();const v=num($('preco').value);
+  if(!v){$('aviso').textContent='Digite um preço, como 13.890,00.';return}
+  const d=atual.esperado?v/atual.esperado-1:0;
+  if(Math.abs(d)>.1&&!insiste){insiste=true;$('aviso').textContent=`Está ${Math.round(Math.abs(d)*100)}% ${d<0?'abaixo':'acima'} do esperado. Se é isso mesmo, confirme de novo.`;return}
+  atual.preco=v;atual.estado='ok';segue()};
+$('preco').oninput=()=>{insiste=false;$('aviso').textContent=''};
+$('fora').onclick=()=>{atual.preco=null;atual.estado='fora';segue()};
+$('aprovar').onclick=()=>{aprovada=true;desenha()};
+$('busca').oninput=desenha;
+const copia=async(b,t)=>{const o=b.dataset.o??=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch{b.textContent='Não deu para copiar'}setTimeout(()=>b.textContent=o,1800)};
+$('copiar').onclick=e=>copia(e.target,atual.pergunta);
+$('exportar').onclick=e=>copia(e.target,[['Código','Produto','Variação','Preço (R$)','Situação','Válido de','Válido até'],...L.map(x=>[x.codigo,x.produto,x.variacao,x.preco==null?'':br(x.preco),situ(x),dia(x.de),dia(x.ate)])].map(r=>r.join('\t')).join('\n'));
+const ro=new ResizeObserver(enquadra);abre(atual);ro.observe($('visor'));
+}
+</script>
+</body>
+</html>
